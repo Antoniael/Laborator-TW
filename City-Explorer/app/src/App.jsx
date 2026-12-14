@@ -13,6 +13,7 @@ import {
 import Rezumat from './components/Rezumat.jsx'
 import FormularDestinatie from './components/FormularDestinatie.jsx'
 import Cautare from './components/Cautare.jsx'
+import PanouStatistici from './components/PanouStatistici.jsx'
 import ListaDestinatii from './components/ListaDestinatii.jsx'
 import './App.css'
 
@@ -22,16 +23,12 @@ export default function App() {
   const [eroare, setEroare] = useState(null)
   const [seTrimite, setSeTrimite] = useState(false)
   const [cautare, setCautare] = useState('')
-  const [pagina, setPagina] = useState(1)
-  const [totalPagini, setTotalPagini] = useState(1)
 
   useEffect(() => {
     async function incarca() {
-      setIncarcare(true)
       try {
-        const rezultat = await getDestinatii(pagina)
-        setDestinatii(rezultat.data)
-        setTotalPagini(rezultat.pages)
+        const date = await getDestinatii()
+        setDestinatii(date)
       } catch (error) {
         setEroare(error.message)
       } finally {
@@ -40,7 +37,7 @@ export default function App() {
     }
 
     incarca()
-  }, [pagina])
+  }, [])
 
   async function handleToggle(id) {
     const destinatie = destinatii.find((d) => d.id === id)
@@ -88,6 +85,7 @@ export default function App() {
           />
           <FormularDestinatie onAdd={handleAdd} seTrimite={seTrimite} />
           <Cautare valoare={cautare} onChange={setCautare} />
+          <PanouStatistici />
           {destinatii.length === 0 ? (
             <p className="gol">
               Nu există nicio destinație. Adaugă prima din formular.
@@ -95,32 +93,11 @@ export default function App() {
           ) : afisate.length === 0 ? (
             <p className="gol">Niciun rezultat pentru „{cautare}”.</p>
           ) : (
-            <>
-              <ListaDestinatii
-                destinatii={afisate}
-                onToggle={handleToggle}
-                onDelete={handleDelete}
-              />
-              <div className="paginare">
-                <button
-                  type="button"
-                  disabled={pagina === 1}
-                  onClick={() => setPagina((p) => p - 1)}
-                >
-                  Înapoi
-                </button>
-                <span>
-                  pagina {pagina} din {totalPagini}
-                </span>
-                <button
-                  type="button"
-                  disabled={pagina === totalPagini}
-                  onClick={() => setPagina((p) => p + 1)}
-                >
-                  Înainte
-                </button>
-              </div>
-            </>
+            <ListaDestinatii
+              destinatii={afisate}
+              onToggle={handleToggle}
+              onDelete={handleDelete}
+            />
           )}
         </>
       )}

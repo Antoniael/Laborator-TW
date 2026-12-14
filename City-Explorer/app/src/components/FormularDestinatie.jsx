@@ -46,7 +46,7 @@ export default function FormularDestinatie({ onAdd, seTrimite }) {
     await onAdd({
       oras: valori.oras.trim(),
       tara: valori.tara.trim(),
-      zile: valori.zile,
+      zile: Number(valori.zile),
       vizitat: false,
     })
 
